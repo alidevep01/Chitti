@@ -9,23 +9,20 @@ import { Screen } from '@/components/Screen';
 import { StatusPill } from '@/components/StatusPill';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useApp } from '@/data/AppProvider';
-import { buildDemoReports } from '@/domain/reports';
 import type { UserReliabilityReport } from '@/domain/types';
-import { env } from '@/lib/env';
 import { formatDate, formatINR } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 
 export default function ReportsScreen() {
   const theme = useTheme();
-  const { currentUser, chittis } = useApp();
+  const { currentUser } = useApp();
   const [search, setSearch] = useState('');
   const reportQuery = useQuery({
     queryKey: ['reports', currentUser?.id],
     enabled: Boolean(currentUser),
     queryFn: async () => {
       if (!currentUser) return [];
-      if (env.isDemo) return buildDemoReports(currentUser, chittis);
-      const { data, error } = await supabase!.rpc('get_reports');
+      const { data, error } = await supabase.rpc('get_reports');
       if (error) throw error;
       return data as unknown as UserReliabilityReport[];
     },

@@ -11,7 +11,6 @@ export async function getWebPushStatus(userId?: string): Promise<WebPushStatus> 
   if (!supportsWebPush()) return 'unsupported';
   if (Notification.permission === 'denied') return 'blocked';
   if (Notification.permission !== 'granted') return 'prompt';
-  if (env.isDemo) return 'enabled';
   if (!userId) return 'unknown';
 
   // Unlike serviceWorker.ready, this does not hang if no worker is registered yet.
@@ -20,7 +19,7 @@ export async function getWebPushStatus(userId?: string): Promise<WebPushStatus> 
   if (!subscription || (subscription.expirationTime !== null && subscription.expirationTime <= Date.now())) return 'needs-subscription';
 
   // Permission alone is not enough: this device must be registered for the signed-in user.
-  const { data, error } = await supabase!.from('push_subscriptions').select('id')
+  const { data, error } = await supabase.from('push_subscriptions').select('id')
     .eq('user_id', userId).eq('endpoint', subscription.endpoint).maybeSingle();
   if (error) return 'unknown'; // An offline check must not nag an already-enabled user.
   return data ? 'enabled' : 'needs-subscription';
@@ -59,18 +58,14 @@ function base64ToBytes(value: string) {
 
 export async function enableWebPush(): Promise<string> {
   if (!supportsWebPush()) throw new Error('This browser does not support background notifications.');
-  if (!env.vapidPublicKey && !env.isDemo) throw new Error('Web Push is not configured yet.');
+  if (!env.vapidPublicKey) throw new Error('Web Push is not configured yet.');
   const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Notification permission was not granted.');
-  if (env.isDemo) {
-    new Notification('Chitti notifications enabled', { body: 'This is a local demo notification.' });
-    return 'Demo notifications are enabled on this device.';
-  }
   const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.getSubscription()
     ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(env.vapidPublicKey!) });
   const json = subscription.toJSON();
-  const { error } = await supabase!.rpc('register_push_subscription', {
+  const { error } = await supabase.rpc('register_push_subscription', {
     p_endpoint: json.endpoint,
     p_p256dh: json.keys?.p256dh,
     p_auth: json.keys?.auth,

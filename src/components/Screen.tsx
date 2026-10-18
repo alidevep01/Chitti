@@ -19,7 +19,7 @@ type Props = {
 
 export function Screen({ title, children, back = false, backHref, scroll = true, action, titleHomeLink = false }: Props) {
   const theme = useTheme();
-  const { currentUser, notifications, demoMode } = useApp();
+  const { currentUser, notifications } = useApp();
   const unread = notifications.filter((item) => !item.read).length;
   const content = <View style={styles.content}>
     {!titleHomeLink && title !== 'Chitti' ? <Text accessibilityRole="header" variant="headlineSmall" style={styles.title}>{title}</Text> : null}
@@ -63,9 +63,6 @@ export function Screen({ title, children, back = false, backHref, scroll = true,
       {back ? <View style={styles.backBar}>
         <Button icon="arrow-left" mode="text" textColor={brandColors.black} accessibilityLabel="Go back" onPress={goBack} contentStyle={styles.backButton}>Back</Button>
       </View> : null}
-      {demoMode && currentUser ? (
-        <View style={styles.demoBanner}><Text variant="labelMedium">Demo mode · Sample data only</Text></View>
-      ) : null}
       {scroll ? <ScrollView contentContainerStyle={styles.scroll}>{content}</ScrollView> : content}
     </View>
   );
@@ -86,5 +83,4 @@ const styles = StyleSheet.create({
   avatarButton: { width: 48, height: 48, marginRight: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 24 },
   avatarPressed: { opacity: 0.65 },
   avatar: { backgroundColor: '#F5EDDB' },
-  demoBanner: { backgroundColor: '#F5EDDB', paddingHorizontal: 20, paddingVertical: 7, alignItems: 'center' },
 });

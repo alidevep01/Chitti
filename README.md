@@ -7,7 +7,7 @@ Chitti is a private, invitation-only family savings-circle tracker. It is an Exp
 ## What is implemented
 
 - Mobile-first administrator and member dashboards
-- Google OAuth production path and a zero-setup local demo
+- Google OAuth sign-in backed by Supabase
 - Administrator-only chitti creation with derived pot/month rules
 - Unique invitation model, editable pending invitations, and prefilled email/WhatsApp/Web Share messages
 - Server-side payout shuffle, immutable result hash, unanimous approval, and required private rejection comments for the administrator
@@ -24,18 +24,19 @@ Chitti is a private, invitation-only family savings-circle tracker. It is an Exp
 - PostgreSQL constraints, transactional RPCs, RLS policies, and append-only audit events
 - PWA manifest, conservative service worker, and universal Expo routing
 
-## Run the local demo
+## Run locally
 
-Requirements: Node.js 22+ and npm.
+Requirements: Node.js 22+ and npm, plus a Supabase project (see [Connect Supabase](#connect-supabase)).
 
-```bash
-npm install
-npm run web
-```
+1. Copy `.env.example` to `.env` and enter your Supabase project URL and publishable key.
+2. Install dependencies and start the web build:
 
-Open the displayed local address. With no `.env` file, Chitti clearly enters **Demo mode**. Choose the administrator or member preview. Demo data is stored only in the browser/device through AsyncStorage; no messages or payments are sent.
+   ```bash
+   npm install
+   npm run web
+   ```
 
-Reset the demo by clearing site storage, or remove the `chitti-demo-state-v1` AsyncStorage entry.
+Open the displayed local address and choose **Continue with Google**. Chitti runs against Supabase only; it will refuse to start if the two `EXPO_PUBLIC_SUPABASE_*` values are missing.
 
 ## Connect Supabase
 
@@ -46,7 +47,7 @@ Reset the demo by clearing site storage, or remove the `chitti-demo-state-v1` As
    npx supabase db reset
    ```
 
-2. Copy `.env.example` to `.env.local` and enter the local or hosted project URL and publishable key.
+2. Copy `.env.example` to `.env` and enter the local or hosted project URL and publishable key.
 3. Create Google OAuth web credentials, enable the Google provider in Supabase, and add the exact local and deployed redirect URLs.
 4. Sign in once, then bootstrap the sole administrator from the Supabase SQL editor using the real Google email:
 

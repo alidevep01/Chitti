@@ -13,7 +13,7 @@ import { useChittiPresence } from '@/hooks/useChittiPresence';
 export default function ShuffleScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { chittis, currentUser, runShuffle, voteShuffle, simulateApprovals, demoMode } = useApp();
+  const { chittis, currentUser, runShuffle, voteShuffle } = useApp();
   const chitti = chittis.find((item) => item.id === id);
   const watching = useChittiPresence(id);
   const [revealed, setRevealed] = useState(0);
@@ -76,7 +76,6 @@ export default function ShuffleScreen() {
           <Text>Once every member accepts, the order and membership are locked and monthly rounds are created.</Text>
           <View style={styles.progressTrack}><ProgressBar progress={accepted / chitti.memberCount} style={styles.progress} /></View><Text>{accepted} of {chitti.memberCount} members accepted</Text>
           {mine?.approval === 'pending' ? <View style={styles.voteButtons}><Button mode="outlined" icon="close" disabled={voting} onPress={() => setRejectOpen(true)}>Reject</Button><Button mode="contained" icon="check" loading={voting} disabled={voting} onPress={() => void vote(true)}>I agree</Button></View> : <StatusPill status={mine?.approval ?? 'pending'} />}
-          {demoMode && currentUser.role === 'admin' && mine?.approval === 'accepted' ? <Button mode="contained-tonal" icon="account-multiple-check" onPress={() => void simulateApprovals(chitti.id).then(() => router.replace(`/chitti/${chitti.id}`))}>Simulate remaining approvals</Button> : null}
         </Card.Content></Card> : null}
       </> : null}
 

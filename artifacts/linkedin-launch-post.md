@@ -28,7 +28,7 @@ Importantly, **Chitti does not collect, hold, verify, or transfer money**. Payme
 
 The frontend is written in **TypeScript** using **React 19, React Native, Expo, and Expo Router**. One responsive codebase powers the desktop web, mobile web, and future native Android/iOS builds.
 
-The UI uses **React Native Paper**, with **React Hook Form + Zod** for validated forms, **TanStack Query** for server state, and **AsyncStorage** for the local demo experience.
+The UI uses **React Native Paper**, with **React Hook Form + Zod** for validated forms, **TanStack Query** for server state, and **AsyncStorage** for session persistence.
 
 The backend is built on **Supabase**:
 

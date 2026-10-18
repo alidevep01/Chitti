@@ -3,7 +3,7 @@ import { enableWebPush, getWebPushStatus, watchWebPushStatus } from './push.web'
 import { shouldShowPushSetup } from './push.types';
 
 const mocks = vi.hoisted(() => ({
-  env: { isDemo: false, vapidPublicKey: 'AQID' },
+  env: { vapidPublicKey: 'AQID' },
   from: vi.fn(), select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn(), rpc: vi.fn(),
 }));
 vi.mock('./env', () => ({ env: mocks.env }));
@@ -27,7 +27,6 @@ function browser(permission: NotificationPermission = 'granted') {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.env.isDemo = false;
   mocks.env.vapidPublicKey = 'AQID';
   mocks.from.mockReturnValue(mocks);
   mocks.select.mockReturnValue(mocks);
@@ -89,12 +88,6 @@ describe('web push setup visibility', () => {
     expect(await getWebPushStatus('user-1')).toBe('unsupported');
     expect(shouldShowPushSetup('unsupported')).toBe(false);
     expect(watchWebPushStatus(vi.fn())).toBeTypeOf('function');
-  });
-  it('treats granted demo permission as enabled without a production registration', async () => {
-    browser();
-    mocks.env.isDemo = true;
-    expect(await getWebPushStatus('demo-user')).toBe('enabled');
-    expect(mocks.from).not.toHaveBeenCalled();
   });
 });
 

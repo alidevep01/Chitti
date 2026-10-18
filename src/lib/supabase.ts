@@ -4,13 +4,11 @@ import { Platform } from 'react-native';
 
 import { env } from './env';
 
-export const supabase = env.isDemo
-  ? null
-  : createClient(env.supabaseUrl!, env.supabaseKey!, {
-      auth: {
-        storage: AsyncStorage,
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: Platform.OS === 'web',
-      },
-    });
+export const supabase = createClient(env.supabaseUrl, env.supabaseKey, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: Platform.OS === 'web',
+  },
+});

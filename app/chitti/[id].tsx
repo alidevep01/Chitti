@@ -30,7 +30,7 @@ export default function ChittiDetailScreen() {
   const memberDialogMaxHeight = Math.max(0, height - insets.top - insets.bottom - 48);
   const compactRoster = width < 600;
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { chittis, currentUser, inviteLinks, regenerateInvitation, updateInvitation, addMemberInvitation, addImportedMemberInvitation, addCoOwnerInvitation, convertPendingChittiToExisting, cancelChitti, swapPayoutMonths, scheduleShuffle, submitContribution, getPaymentProofUrl, reviewContribution, confirmPayout, confirmPayoutShare, confirmPayoutAdjustment, demoMode } = useApp();
+  const { chittis, currentUser, inviteLinks, regenerateInvitation, updateInvitation, addMemberInvitation, addImportedMemberInvitation, addCoOwnerInvitation, convertPendingChittiToExisting, cancelChitti, swapPayoutMonths, scheduleShuffle, submitContribution, getPaymentProofUrl, reviewContribution, confirmPayout, confirmPayoutShare, confirmPayoutAdjustment } = useApp();
   const chitti = chittis.find((item) => item.id === id);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [combineOpen, setCombineOpen] = useState(false);
@@ -120,9 +120,8 @@ export default function ChittiDetailScreen() {
 
   const invitationUrl = (token: string) => `${env.appUrl}/invite?token=${encodeURIComponent(token)}`;
 
-  const shareInvite = async (memberName: string, token?: string) => {
-    const actualToken = token ?? `demo-${encodeURIComponent(chitti.id)}-${encodeURIComponent(memberName)}`;
-    const url = invitationUrl(actualToken);
+  const shareInvite = async (memberName: string, token: string) => {
+    const url = invitationUrl(token);
     await Share.share({ title: `Join ${chitti.name}`, message: `Hi ${memberName}, you are privately invited to join ${chitti.name} on Chitti. Open this unique link: ${url}`, url });
   };
 
@@ -536,7 +535,7 @@ export default function ChittiDetailScreen() {
                 </View> : <View style={styles.inviteActions}>
                   <Button compact textColor={brandColors.black} icon="pencil-outline" onPress={() => openEditInvitation(entry.value)}>Edit</Button>
                   <Button compact textColor={brandColors.black} icon="share-variant" onPress={() => void sharePendingInvitation(entry.value)}>Share link</Button>
-                </View> : demoMode && currentUser.role === 'admin' && !entry.value.isAdmin && chitti.status !== 'active' ? <Button compact icon="share-variant" onPress={() => void shareInvite(person.name)}>Share</Button> : null}
+                </View> : null}
               </View>
             </View>
           </View>;
@@ -607,7 +606,6 @@ export default function ChittiDetailScreen() {
       </ScrollView></Dialog.ScrollArea><Dialog.Actions><Button disabled={busy} onPress={() => setPaymentOpen(false)}>Cancel</Button><Button mode="contained" loading={busy} disabled={busy} onPress={() => void submitPayment()}>I have paid</Button></Dialog.Actions></Dialog></Portal>
       <Portal><Dialog visible={Boolean(proofPreviewUri)} onDismiss={() => setProofPreviewUri('')} style={styles.proofDialog}><Dialog.Title>Payment photo</Dialog.Title><Dialog.Content>{proofPreviewUri ? <Image source={{ uri: proofPreviewUri }} resizeMode="contain" style={styles.proofPreview} accessibilityLabel="Payment proof submitted by member" /> : null}</Dialog.Content><Dialog.Actions><Button onPress={() => setProofPreviewUri('')}>Close</Button></Dialog.Actions></Dialog></Portal>
       <Snackbar visible={Boolean(message)} onDismiss={() => setMessage('')}>{message}</Snackbar>
-      {demoMode ? <Text variant="bodySmall" style={styles.center}>Demo actions change only this browser’s local sample data.</Text> : null}
     </Screen>
   );
 }

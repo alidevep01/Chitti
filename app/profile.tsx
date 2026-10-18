@@ -2,27 +2,24 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Divider, Snackbar, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Snackbar, Text, TextInput } from 'react-native-paper';
 
 import { Screen } from '@/components/Screen';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useApp } from '@/data/AppProvider';
-import { demoUsers } from '@/data/demo';
 import { exportChittiData } from '@/lib/exportData';
 
 export default function ProfileScreen() {
-  const { currentUser, chittis, updateProfile, signOut, demoMode, switchDemoUser } = useApp();
+  const { currentUser, chittis, updateProfile, signOut } = useApp();
   if (!currentUser) return null;
-  return <ProfileForm key={currentUser.id} currentUser={currentUser} chittis={chittis} updateProfile={updateProfile} signOut={signOut} demoMode={demoMode} switchDemoUser={switchDemoUser} />;
+  return <ProfileForm key={currentUser.id} currentUser={currentUser} chittis={chittis} updateProfile={updateProfile} signOut={signOut} />;
 }
 
-function ProfileForm({ currentUser, chittis, updateProfile, signOut, demoMode, switchDemoUser }: {
+function ProfileForm({ currentUser, chittis, updateProfile, signOut }: {
   currentUser: NonNullable<ReturnType<typeof useApp>['currentUser']>;
   chittis: ReturnType<typeof useApp>['chittis'];
   updateProfile: ReturnType<typeof useApp>['updateProfile'];
   signOut: ReturnType<typeof useApp>['signOut'];
-  demoMode: boolean;
-  switchDemoUser: ReturnType<typeof useApp>['switchDemoUser'];
 }) {
   const [name, setName] = useState(currentUser?.name ?? '');
   const [phone, setPhone] = useState(currentUser?.phone ?? '');
@@ -55,12 +52,10 @@ function ProfileForm({ currentUser, chittis, updateProfile, signOut, demoMode, s
         <Button mode="contained" contentStyle={styles.button} onPress={() => void save()}>Save profile</Button>
       </Card.Content></Card>
 
-      {demoMode ? <Card mode="contained" style={styles.demo}><Card.Content style={styles.content}><Text variant="titleLarge">Preview another member</Text><Text>Use these accounts to test member-only screens and approvals.</Text>{demoUsers.map((user, index) => <View key={user.id}>{index ? <Divider /> : null}<View style={styles.userRow}><View><Text variant="titleMedium">{user.name}</Text><Text>{user.role === 'admin' ? 'Administrator' : 'Member'}</Text></View><Button disabled={user.id === currentUser.id} onPress={() => { switchDemoUser(user.id); setMessage(`Now previewing as ${user.name}`); }}>Preview</Button></View></View>)}</Card.Content></Card> : null}
-
       <Card mode="outlined"><Card.Content style={styles.content}><Text variant="titleMedium">Account and data</Text><Button mode="outlined" icon="file-chart-outline" contentStyle={styles.button} onPress={() => router.push('/reports')}>{currentUser.role === 'admin' ? 'All member reports' : 'My payment report'}</Button>{currentUser.role === 'admin' ? <Button mode="outlined" icon="download" contentStyle={styles.button} onPress={() => void exportChittiData(chittis).then(setMessage).catch((error) => setMessage(error.message))}>Export private data</Button> : null}<Button mode="text" icon="shield-account-outline" onPress={() => router.push('/privacy')}>Privacy and safety</Button><Button mode="outlined" textColor="#111111" icon="logout" contentStyle={styles.button} onPress={() => void logout()}>Sign out</Button></Card.Content></Card>
       <Snackbar visible={Boolean(message)} onDismiss={() => setMessage('')}>{message}</Snackbar>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ content: { gap: 14 }, avatarWrap: { alignItems: 'center', gap: 6 }, button: { minHeight: 50 }, demo: { backgroundColor: '#F5EDDB' }, userRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 } });
+const styles = StyleSheet.create({ content: { gap: 14 }, avatarWrap: { alignItems: 'center', gap: 6 }, button: { minHeight: 50 } });
